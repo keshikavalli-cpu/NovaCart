@@ -1,4 +1,4 @@
-# NovaCart - Full-Stack Product Catalog
+# NovaCart - Full-Stack E-Commerce Demo
 
 Internship capstone demo built with **Python Flask, SQLAlchemy, SQLite, HTML, CSS and asynchronous JavaScript**.
 
@@ -7,7 +7,11 @@ Internship capstone demo built with **Python Flask, SQLAlchemy, SQLite, HTML, CS
 - REST API: `GET /api/products` and `GET /api/health`
 - Live search with fetch, async/await, cancellation and error handling
 - Server-side category filtering and price/rating sorting
-- Saved-item list in browser localStorage
+- Wishlist and shopping cart with quantities saved in browser localStorage
+- Checkout with name, email, address and payment-method selection
+- Database-backed demo orders and on-screen invoice/receipt
+- Paytm simulation and Cash on Delivery demo (no real payments)
+- Server-calculated totals and free-shipping threshold
 - Database-backed catalog with 12 sample products
 - Environment-based database configuration
 - Gunicorn production entrypoint and Render deployment blueprint
@@ -32,4 +36,4 @@ Note: free hosting may have an ephemeral filesystem. SQLite is seeded on startup
 Browser -> asynchronous fetch -> Flask REST API -> SQLAlchemy -> SQLite -> JSON -> dynamic UI.
 
 ## Scope
-This is a product catalog demo, not a payment-processing store. Saved items are browser-local. Do not claim real orders or payments.
+This is an e-commerce **demonstration**, not a real store. The Paytm option is a clearly labeled simulation; it does not integrate a payment gateway or collect funds. Cash on Delivery is also simulated. Orders are stored in the demo database; no real deliveries occur. Do not submit real personal addresses or payment credentials. For production use, add authenticated access, privacy controls, a persistent database, and a legitimate payment provider integration.
