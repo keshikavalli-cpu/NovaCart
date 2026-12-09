@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NovaCart | Discover your next favorite</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,sans-serif;color:#202034;background:#f7f7fb}*{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid #e9e9f1;padding:18px max(5%,calc((100% - 1150px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}.logo{font-size:24px;font-weight:850;color:#5b44da}.sub{color:#76768a;font-size:13px}.cart{background:#f1eeff;border-radius:99px;padding:10px 16px;color:#5944d3;font-weight:700}main{max-width:1150px;margin:auto;padding:32px 20px}.hero{border-radius:24px;background:linear-gradient(110deg,#4b37b9,#8a6cf1);color:white;padding:45px 42px;margin-bottom:32px}.hero h1{font-size:clamp(30px,5vw,52px);max-width:590px;margin:0 0 12px}.hero p{opacity:.9;max-width:510px;line-height:1.6}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800}.controls{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 26px}input,select{padding:13px 15px;border:1px solid #e1e1eb;border-radius:12px;background:white;font:inherit;color:#292943}input{flex:1;min-width:220px}.section{display:flex;justify-content:space-between;align-items:center;gap:12px}.section h2{margin:0}.muted{color:#79798c}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}.product{background:white;border:1px solid #ededf4;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #25204408}.art{height:175px;display:grid;place-items:center;font-size:76px;background:linear-gradient(135deg,#eeeaff,#faf6ff)}.details{padding:20px}.tag{font-size:12px;color:#6d59d5;font-weight:800}.details h3{margin:9px 0 6px}.details p{font-size:13px;color:#77778b;min-height:38px;line-height:1.5}.bottom{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.price{font-size:20px;font-weight:850}.rating{font-size:13px;color:#ae7700}.add{background:#5c46d9;border:0;color:white;border-radius:10px;padding:10px 13px;cursor:pointer;font-weight:700}.add:hover{background:#4732bd}.empty{padding:50px;text-align:center;grid-column:1/-1;color:#77778b}footer{text-align:center;padding:30px;color:#9999aa;font-size:13px}@media(max-width:600px){.hero{padding:30px 25px}.sub{display:none}.controls>*{width:100%}}
+</style></head><body>
+<header><div><div class="logo">✦ NovaCart</div><div class="sub">Discover your next favorite</div></div><div class="cart" aria-live="polite">🛍️ Saved: <span id="count">0</span></div></header>
+<main><section class="hero"><div class="eyebrow">Curated for you</div><h1>Find something you'll love.</h1><p>Explore handpicked essentials across tech, fashion, accessories and everyday life.</p></section>
+<div class="section"><h2>Explore products</h2><span class="muted" id="total">Loading...</span></div>
+<div class="controls"><input id="search" type="search" placeholder="Search products..." aria-label="Search products"><select id="category" aria-label="Category"><option>All</option><option>Electronics</option><option>Accessories</option><option>Fashion</option><option>Lifestyle</option></select><select id="sort" aria-label="Sort products"><option value="featured">Featured</option><option value="price_low">Price: Low to High</option><option value="price_high">Price: High to Low</option><option value="rating">Top Rated</option></select></div>
+<div id="grid" aria-live="polite"></div></main><footer>NovaCart • Full-stack product catalog demo • Prices in INR</footer>
+<script>
+const grid=document.getElementById('grid'),search=document.getElementById('search'),category=document.getElementById('category'),sort=document.getElementById('sort');
+const saved=new Set(JSON.parse(localStorage.getItem('novacart-saved')||'[]'));
+function updateCount(){document.getElementById('count').textContent=saved.size}updateCount();
+function toggle(id){if(saved.has(id))saved.delete(id);else saved.add(id);localStorage.setItem('novacart-saved',JSON.stringify([...saved]));updateCount();load()}
+let controller;
+async function load(){
+ if(controller)controller.abort();controller=new AbortController();
+ const params=new URLSearchParams({q:search.value,category:category.value,sort:sort.value});
+ try{
+ const res=await fetch('/api/products?'+params,{signal:controller.signal});if(!res.ok)throw Error('Server error');
+ const products=await res.json();document.getElementById('total').textContent=products.length+' products';
+ grid.replaceChildren();
+ if(!products.length){grid.innerHTML='<div class="empty">No matching products. Try another search.</div>';return}
+ for(const p of products){
+ const card=document.createElement('article');card.className='product';
+ const art=document.createElement('div');art.className='art';art.textContent=p.emoji;
+ const body=document.createElement('div');body.className='details';
+ const tag=document.createElement('div');tag.className='tag';tag.textContent=p.category;
+ const name=document.createElement('h3');name.textContent=p.name;
+ const desc=document.createElement('p');desc.textContent=p.description;
+ const bottom=document.createElement('div');bottom.className='bottom';
+ const info=document.createElement('div');info.innerHTML='<div class="price"></div><div class="rating"></div>';
+ info.querySelector('.price').textContent='₹'+p.price.toLocaleString('en-IN');
+ info.querySelector('.rating').textContent='★ '+p.rating.toFixed(1);
+ const btn=document.createElement('button');btn.className='add';btn.textContent=saved.has(p.id)?'✓ Saved':'+ Save';btn.addEventListener('click',()=>toggle(p.id));
+ bottom.append(info,btn);body.append(tag,name,desc,bottom);card.append(art,body);grid.append(card)
+ }
+ }catch(e){if(e.name!=='AbortError')grid.innerHTML='<div class="empty">Could not load products. Please retry.</div>'}
+}
+let debounce;search.addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(load,200)});category.addEventListener('change',load);sort.addEventListener('change',load);load();
+</script></body></html>
